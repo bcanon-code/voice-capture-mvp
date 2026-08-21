@@ -10,3 +10,4 @@ cleaned/
 archive-raw/
 failed/
 *.tmp
+*.bak

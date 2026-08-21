@@ -158,6 +158,24 @@ The script keeps failed raw files instead of deleting them.
 - No public endpoint, router port, DuckDNS, Cloudflare, or Tailscale is required for this MVP.
 
 
+## Validate before commit
+
+Before committing changes (including changes made by Claude Code), run the one-command local validation:
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File ".\scripts\Test-VoiceCaptureProject.ps1"
+```
+
+This checks that required project files exist, that all scripts under `scripts\` parse without PowerShell syntax errors, and that no private/generated files (local config, logs, `cleaned\`, `archive-raw\`, `failed\`) are tracked by git.
+
+After pushing, confirm GitHub Actions is green. The workflow in `.github\workflows\ci.yml` runs the same script on a Windows runner:
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File ".\scripts\Test-VoiceCaptureProject.ps1" -CI
+```
+
+CI does not process private notes, require iCloud Drive, or require Ollama.
+
 ## Checkpoints
 
 Use the checkpoint file to validate the MVP in order:
