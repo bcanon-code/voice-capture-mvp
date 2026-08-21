@@ -1,0 +1,212 @@
+# Voice Capture MVP
+
+## Goal
+
+Capture dictated notes on iPhone, save the raw text to iCloud Drive, clean them locally on Windows with Ollama, and save cleaned Markdown files.
+
+## Workflow
+
+```text
+iPhone Apple Dictation
+→ iOS Shortcut
+→ iCloud Drive Voice Inbox
+→ Windows PowerShell cleanup script
+→ Ollama local AI model
+→ cleaned Markdown output
+```
+
+## Folder layout
+
+Project files live here:
+
+```text
+C:\repo\claude\00-home\voice-capture-mvp\
+  README.md
+  docs\
+    checkpoints.md
+  scripts\
+    Clean-VoiceNotes.ps1
+  prompts\
+    cleanup-prompt.md
+  config\
+    voice-capture.config.example.ps1
+  logs\
+    .gitkeep
+```
+
+Private/generated output lives here by default:
+
+```text
+C:\private\voice-capture\
+  cleaned\
+  archive-raw\
+  failed\
+  logs\
+```
+
+The iPhone Shortcut currently saves raw notes here:
+
+```text
+C:\Users\bcano\iCloudDrive\iCloud~is~workflow~my~workflows\Voice Inbox
+```
+
+## Prerequisites
+
+1. iCloud Drive for Windows is installed and syncing.
+2. iPhone Shortcut saves `.txt` files into the Voice Inbox folder.
+3. Ollama is installed on Windows.
+4. A local model is available, for example:
+
+```powershell
+ollama pull qwen2.5:7b
+```
+
+## Install
+
+Copy this project folder to:
+
+```text
+C:\repo\claude\00-home\voice-capture-mvp
+```
+
+Create the private output folders:
+
+```powershell
+New-Item -ItemType Directory -Path "C:\private\voice-capture\cleaned" -Force
+New-Item -ItemType Directory -Path "C:\private\voice-capture\archive-raw" -Force
+New-Item -ItemType Directory -Path "C:\private\voice-capture\failed" -Force
+New-Item -ItemType Directory -Path "C:\private\voice-capture\logs" -Force
+```
+
+Optional but recommended: create your local config file from the example:
+
+```powershell
+Copy-Item `
+  "C:\repo\claude\00-home\voice-capture-mvp\config\voice-capture.config.example.ps1" `
+  "C:\repo\claude\00-home\voice-capture-mvp\config\voice-capture.config.ps1"
+```
+
+## Run manually
+
+From PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "C:\repo\claude\00-home\voice-capture-mvp\scripts\Clean-VoiceNotes.ps1"
+```
+
+## Success test
+
+Create three dictated notes from iPhone.
+
+Then run the script.
+
+Success means:
+
+```text
+3 raw .txt files found in Voice Inbox
+3 cleaned .md files created in C:\private\voice-capture\cleaned
+3 raw .txt files moved to C:\private\voice-capture\archive-raw
+0 files lost
+```
+
+## Troubleshooting
+
+### No files found
+
+Confirm this folder exists and contains `.txt` files:
+
+```text
+C:\Users\bcano\iCloudDrive\iCloud~is~workflow~my~workflows\Voice Inbox
+```
+
+### Ollama command not found
+
+Open a new PowerShell window and run:
+
+```powershell
+ollama --version
+```
+
+If it fails, install or repair Ollama.
+
+### Model not found
+
+Run:
+
+```powershell
+ollama pull qwen2.5:7b
+```
+
+Or edit the config file and use a model you already have.
+
+### Files go to failed
+
+Open the latest log in:
+
+```text
+C:\private\voice-capture\logs
+```
+
+The script keeps failed raw files instead of deleting them.
+
+## Safety rules
+
+- Raw input files are never deleted.
+- Successfully processed raw files are archived.
+- Failed files are moved to `failed`.
+- Cleaned Markdown is saved separately.
+- No public endpoint, router port, DuckDNS, Cloudflare, or Tailscale is required for this MVP.
+
+
+## Checkpoints
+
+Use the checkpoint file to validate the MVP in order:
+
+```text
+C:\repo\claude\00-home\voice-capture-mvp\docs\checkpoints.md
+```
+
+Do not add automation until the three-note MVP test passes.
+
+## Planning and implementation workflow
+
+Use this split going forward:
+
+```text
+ChatGPT Project chat = planning, decisions, architecture, prompts, checkpoint definitions
+Claude Code = repo inspection, script edits, local runs, implementation handoffs
+```
+
+Checkpoint docs live in:
+
+```text
+docs\checkpoints\
+```
+
+Use the numbered checkpoint convention:
+
+```text
+000-README.md
+001-<checkpoint-name>.md
+002-<checkpoint-name>.md
+003-<checkpoint-name>.md
+```
+
+Each checkpoint should include:
+
+```text
+Goal
+Scope
+Inputs
+Steps
+Definition of Done
+Claude Code Handoff Prompt
+Verification
+Notes / Risks
+```
+
+Project ID:
+
+```text
+VOICE-CAPTURE-MVP
+```

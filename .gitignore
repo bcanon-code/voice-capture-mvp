@@ -1,0 +1,12 @@
+# Local config with private paths/model choices
+config/voice-capture.config.ps1
+
+# Runtime logs
+logs/
+*.log
+
+# Private/generated voice capture outputs
+cleaned/
+archive-raw/
+failed/
+*.tmp
