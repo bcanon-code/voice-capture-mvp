@@ -94,6 +94,24 @@ From PowerShell:
 powershell -ExecutionPolicy Bypass -File "C:\repo\claude\00-home\voice-capture-mvp\scripts\Clean-VoiceNotes.ps1"
 ```
 
+## One-click run
+
+For everyday use, install a Desktop shortcut once:
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File ".\scripts\Install-VoiceCaptureShortcut.ps1"
+```
+
+This creates or updates a "Run Voice Capture" shortcut on the Desktop (safe to re-run any time). Double-click it whenever you want to process pending notes — it runs `Clean-VoiceNotes.ps1`, prints a clear success/failure result, and pauses so you can read it.
+
+To run the same launcher from PowerShell without installing the shortcut:
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File ".\scripts\Start-VoiceCapture.ps1"
+```
+
+Add `-NoPause` for non-interactive use. If anything goes wrong, check the `cleaned`, `archive-raw`, `failed`, and `logs` folders the launcher prints.
+
 ## Success test
 
 Create three dictated notes from iPhone.
