@@ -34,20 +34,21 @@ C:\repo\claude\00-home\voice-capture-mvp\
     .gitkeep
 ```
 
-Private/generated output lives here by default:
+Private, local-only output lives here by default (cleaned Markdown and logs only):
 
 ```text
 C:\private\voice-capture\
   cleaned\
-  archive-raw\
-  failed\
   logs\
 ```
 
-The iPhone Shortcut currently saves raw notes here:
+Raw `.txt` files stay inside iCloud Drive at every stage — they are never moved to a local folder, which avoids the iCloud "this file will no longer be available in iCloud Drive" move prompt:
 
 ```text
-C:\Users\bcano\iCloudDrive\iCloud~is~workflow~my~workflows\Voice Inbox
+C:\Users\bcano\iCloudDrive\iCloud~is~workflow~my~workflows\
+  Voice Inbox\      (iPhone Shortcut saves new raw notes here)
+  Voice Archive\    (successfully processed raw notes)
+  Voice Failed\     (raw notes that failed processing)
 ```
 
 ## Prerequisites
@@ -69,12 +70,10 @@ Copy this project folder to:
 C:\repo\claude\00-home\voice-capture-mvp
 ```
 
-Create the private output folders:
+Create the private output folders (the iCloud `Voice Archive` and `Voice Failed` folders are created automatically by the script if missing):
 
 ```powershell
 New-Item -ItemType Directory -Path "C:\private\voice-capture\cleaned" -Force
-New-Item -ItemType Directory -Path "C:\private\voice-capture\archive-raw" -Force
-New-Item -ItemType Directory -Path "C:\private\voice-capture\failed" -Force
 New-Item -ItemType Directory -Path "C:\private\voice-capture\logs" -Force
 ```
 
@@ -110,7 +109,7 @@ To run the same launcher from PowerShell without installing the shortcut:
 pwsh -NoProfile -ExecutionPolicy Bypass -File ".\scripts\Start-VoiceCapture.ps1"
 ```
 
-Add `-NoPause` for non-interactive use. If anything goes wrong, check the `cleaned`, `archive-raw`, `failed`, and `logs` folders the launcher prints.
+Add `-NoPause` for non-interactive use. If anything goes wrong, check the cleaned, iCloud archive, iCloud failed, and logs folders the launcher prints.
 
 ## Success test
 
@@ -123,7 +122,7 @@ Success means:
 ```text
 3 raw .txt files found in Voice Inbox
 3 cleaned .md files created in C:\private\voice-capture\cleaned
-3 raw .txt files moved to C:\private\voice-capture\archive-raw
+3 raw .txt files moved to Voice Archive inside iCloud Drive
 0 files lost
 ```
 
@@ -133,8 +132,8 @@ After running `Clean-VoiceNotes.ps1`, confirm the run finished cleanly using met
 
 ```powershell
 Get-ChildItem "C:\private\voice-capture\cleaned" -File
-Get-ChildItem "C:\private\voice-capture\archive-raw" -File
-Get-ChildItem "C:\private\voice-capture\failed" -File
+Get-ChildItem "C:\Users\bcano\iCloudDrive\iCloud~is~workflow~my~workflows\Voice Archive" -File
+Get-ChildItem "C:\Users\bcano\iCloudDrive\iCloud~is~workflow~my~workflows\Voice Failed" -File
 Get-ChildItem "C:\private\voice-capture\logs" -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 ```
 
@@ -170,7 +169,7 @@ ollama pull qwen2.5:7b
 
 Or edit the config file and use a model you already have.
 
-### Files go to failed
+### Files go to Voice Failed
 
 Open the latest log in:
 
@@ -178,14 +177,14 @@ Open the latest log in:
 C:\private\voice-capture\logs
 ```
 
-The script keeps failed raw files instead of deleting them.
+The script keeps failed raw files (inside iCloud Drive's `Voice Failed` folder) instead of deleting them.
 
 ## Safety rules
 
 - Raw input files are never deleted.
-- Successfully processed raw files are archived.
-- Failed files are moved to `failed`.
-- Cleaned Markdown is saved separately.
+- Successfully processed raw files are moved to `Voice Archive` inside iCloud Drive (never to a local folder, so no iCloud move prompt appears).
+- Failed files are moved to `Voice Failed` inside iCloud Drive.
+- Cleaned Markdown is saved locally and separately.
 - No public endpoint, router port, DuckDNS, Cloudflare, or Tailscale is required for this MVP.
 
 

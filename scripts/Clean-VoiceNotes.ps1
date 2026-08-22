@@ -31,6 +31,8 @@ $DefaultPromptPath = Join-Path $ProjectRoot "prompts\cleanup-prompt.md"
 
 # Defaults. These can be overridden by config\voice-capture.config.ps1.
 $ICloudInbox = "C:\Users\bcano\iCloudDrive\iCloud~is~workflow~my~workflows\Voice Inbox"
+$ICloudArchive = "C:\Users\bcano\iCloudDrive\iCloud~is~workflow~my~workflows\Voice Archive"
+$ICloudFailed = "C:\Users\bcano\iCloudDrive\iCloud~is~workflow~my~workflows\Voice Failed"
 $OutputRoot = "C:\private\voice-capture"
 $Model = "qwen2.5:7b"
 $PromptPath = $DefaultPromptPath
@@ -40,12 +42,13 @@ if (Test-Path $DefaultConfigPath) {
     . $DefaultConfigPath
 }
 
+# Raw .txt files stay inside iCloud Drive (archive/failed) so moving them never
+# triggers the "this file will no longer be available in iCloud Drive" popup.
+# Only cleaned Markdown and logs live under the local OutputRoot.
 $CleanedDir = Join-Path $OutputRoot "cleaned"
-$ArchiveDir = Join-Path $OutputRoot "archive-raw"
-$FailedDir = Join-Path $OutputRoot "failed"
 $LogsDir = Join-Path $OutputRoot "logs"
 
-New-Item -ItemType Directory -Path $CleanedDir, $ArchiveDir, $FailedDir, $LogsDir -Force | Out-Null
+New-Item -ItemType Directory -Path $CleanedDir, $LogsDir, $ICloudArchive, $ICloudFailed -Force | Out-Null
 
 $LogFile = Join-Path $LogsDir ("voice-capture-" + (Get-Date -Format "yyyy-MM-dd") + ".log")
 
@@ -113,6 +116,8 @@ $RawText
 Write-Log "START Voice Capture cleanup"
 Write-Log "ProjectRoot: $ProjectRoot"
 Write-Log "ICloudInbox: $ICloudInbox"
+Write-Log "ICloudArchive: $ICloudArchive"
+Write-Log "ICloudFailed: $ICloudFailed"
 Write-Log "OutputRoot: $OutputRoot"
 Write-Log "Model: $Model"
 Write-Log "PromptPath: $PromptPath"
@@ -167,7 +172,7 @@ foreach ($file in $files) {
 
         $outputFileName = Get-SafeOutputFileName -InputFileName $file.Name
         $outputPath = Join-Path $CleanedDir $outputFileName
-        $archivePath = Join-Path $ArchiveDir $file.Name
+        $archivePath = Join-Path $ICloudArchive $file.Name
 
         if ($WhatIfMode) {
             Write-Log "SKIPPED (WhatIf): Would clean $($file.Name) to $outputPath and archive raw file."
@@ -203,7 +208,7 @@ $cleanedText
         if (Test-Path $archivePath) {
             $archiveBase = [System.IO.Path]::GetFileNameWithoutExtension($file.Name)
             $archiveExt = [System.IO.Path]::GetExtension($file.Name)
-            $archivePath = Join-Path $ArchiveDir ("$archiveBase--archived-" + (Get-Date -Format "yyyyMMdd-HHmmss") + "$archiveExt")
+            $archivePath = Join-Path $ICloudArchive ("$archiveBase--archived-" + (Get-Date -Format "yyyyMMdd-HHmmss") + "$archiveExt")
         }
 
         Move-Item -Path $file.FullName -Destination $archivePath -Force
@@ -216,11 +221,11 @@ $cleanedText
         $FailedCount++
 
         try {
-            $failedPath = Join-Path $FailedDir $file.Name
+            $failedPath = Join-Path $ICloudFailed $file.Name
             if (Test-Path $failedPath) {
                 $failedBase = [System.IO.Path]::GetFileNameWithoutExtension($file.Name)
                 $failedExt = [System.IO.Path]::GetExtension($file.Name)
-                $failedPath = Join-Path $FailedDir ("$failedBase--failed-" + (Get-Date -Format "yyyyMMdd-HHmmss") + "$failedExt")
+                $failedPath = Join-Path $ICloudFailed ("$failedBase--failed-" + (Get-Date -Format "yyyyMMdd-HHmmss") + "$failedExt")
             }
 
             Move-Item -Path $file.FullName -Destination $failedPath -Force

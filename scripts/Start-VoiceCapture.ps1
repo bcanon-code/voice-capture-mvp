@@ -27,13 +27,15 @@ $CleanScriptPath = Join-Path $ScriptDir "Clean-VoiceNotes.ps1"
 
 # Default output locations, matching Clean-VoiceNotes.ps1's built-in defaults.
 # Clean-VoiceNotes.ps1 remains the source of truth for these paths; if
-# config\voice-capture.config.ps1 overrides OutputRoot, that script's own
-# console output below shows the actual paths used for this run.
+# config\voice-capture.config.ps1 overrides them, that script's own console
+# output above shows the actual paths used for this run. Cleaned Markdown and
+# logs stay local; raw archive/failed files stay inside iCloud Drive.
 $DefaultOutputRoot = "C:\private\voice-capture"
 $CleanedDir = Join-Path $DefaultOutputRoot "cleaned"
-$ArchiveDir = Join-Path $DefaultOutputRoot "archive-raw"
-$FailedDir = Join-Path $DefaultOutputRoot "failed"
 $LogsDir = Join-Path $DefaultOutputRoot "logs"
+$ICloudRoot = "C:\Users\bcano\iCloudDrive\iCloud~is~workflow~my~workflows"
+$ArchiveDir = Join-Path $ICloudRoot "Voice Archive"
+$FailedDir = Join-Path $ICloudRoot "Voice Failed"
 
 function Complete-Launcher {
     param([int]$Code)
