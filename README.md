@@ -109,6 +109,19 @@ Success means:
 0 files lost
 ```
 
+## Manual run verification
+
+After running `Clean-VoiceNotes.ps1`, confirm the run finished cleanly using metadata only (do not open cleaned or raw note files to "check" them as part of this workflow):
+
+```powershell
+Get-ChildItem "C:\private\voice-capture\cleaned" -File
+Get-ChildItem "C:\private\voice-capture\archive-raw" -File
+Get-ChildItem "C:\private\voice-capture\failed" -File
+Get-ChildItem "C:\private\voice-capture\logs" -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+```
+
+The latest log file should contain, in order, `START`, one `SUCCESS`/`FAILED`/`SKIPPED` line per candidate file, `ARCHIVED` for each successful file, a `SUMMARY: Found=... Processed=... Archived=... Failed=... Skipped=...` line, and `END`. Each raw `.txt` file should end up archived, failed, or explicitly logged as skipped — never silently left behind with no matching log outcome. Existing cleaned `.md` output is never overwritten; a rerun for the same source file is saved as a `--rerun-<timestamp>.md` copy instead.
+
 ## Troubleshooting
 
 ### No files found

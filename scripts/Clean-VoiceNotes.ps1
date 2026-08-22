@@ -143,11 +143,17 @@ $files = Get-ChildItem -Path $ICloudInbox -Filter "*.txt" -File |
 
 if ($files.Count -eq 0) {
     Write-Log "No new stable .txt voice notes found."
+    Write-Log "SUMMARY: Found=0 Processed=0 Archived=0 Failed=0 Skipped=0"
     Write-Log "END Voice Capture cleanup"
     exit 0
 }
 
 Write-Log "Found $($files.Count) file(s)."
+
+$ProcessedCount = 0
+$ArchivedCount = 0
+$FailedCount = 0
+$SkippedCount = 0
 
 foreach ($file in $files) {
     try {
@@ -164,8 +170,16 @@ foreach ($file in $files) {
         $archivePath = Join-Path $ArchiveDir $file.Name
 
         if ($WhatIfMode) {
-            Write-Log "WHATIF: Would clean $($file.Name) to $outputPath and archive raw file."
+            Write-Log "SKIPPED (WhatIf): Would clean $($file.Name) to $outputPath and archive raw file."
+            $SkippedCount++
             continue
+        }
+
+        # Never silently overwrite existing cleaned output from a prior run.
+        if (Test-Path $outputPath) {
+            $outputBase = [System.IO.Path]::GetFileNameWithoutExtension($outputFileName)
+            $outputPath = Join-Path $CleanedDir ("$outputBase--rerun-" + (Get-Date -Format "yyyyMMdd-HHmmss") + ".md")
+            Write-Log "NOTICE: Cleaned output already exists for $($file.Name); writing rerun copy $outputPath"
         }
 
         $cleanedText = Invoke-OllamaCleanup -PromptText $PromptText -RawText $rawText -ModelName $Model
@@ -182,6 +196,8 @@ $cleanedText
 "@
 
         Set-Content -Path $outputPath -Value $markdown -Encoding UTF8
+        Write-Log "SUCCESS: Created $outputPath"
+        $ProcessedCount++
 
         # Move raw file to archive. If a same-name archive exists, append timestamp.
         if (Test-Path $archivePath) {
@@ -192,11 +208,12 @@ $cleanedText
 
         Move-Item -Path $file.FullName -Destination $archivePath -Force
 
-        Write-Log "SUCCESS: Created $outputPath"
         Write-Log "ARCHIVED: $archivePath"
+        $ArchivedCount++
     }
     catch {
         Write-Log "FAILED: $($file.Name) - $($_.Exception.Message)"
+        $FailedCount++
 
         try {
             $failedPath = Join-Path $FailedDir $file.Name
@@ -215,4 +232,5 @@ $cleanedText
     }
 }
 
+Write-Log "SUMMARY: Found=$($files.Count) Processed=$ProcessedCount Archived=$ArchivedCount Failed=$FailedCount Skipped=$SkippedCount"
 Write-Log "END Voice Capture cleanup"
